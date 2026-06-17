@@ -5,7 +5,7 @@ interface User {
   id: string;
   name: string;
   email: string;
-  role: 'Admin' | 'Project Manager' | 'Team Member';
+  role: string;
   avatar?: string;
 }
 

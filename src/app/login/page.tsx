@@ -6,10 +6,11 @@ import { loginMock } from '@/api/services/auth';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Loader2, Lock, Mail, LayoutDashboard } from 'lucide-react';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('admin@example.com');
@@ -23,8 +24,8 @@ export default function LoginPage() {
     setIsLoading(true);
     
     try {
-      const user = await loginMock(email, password);
-      login(user);
+      const { user, token } = await loginMock(email, password);
+      login(user, token);
       toast.success('Welcome back!');
       router.push('/dashboard');
     } catch (error: any) {
@@ -65,7 +66,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password" className="text-slate-700 font-medium">Password</Label>
-                  <button type="button" onClick={() => toast.success('Password reset link sent to your email.')} className="text-xs text-blue-600 hover:underline bg-transparent border-0 cursor-pointer">Forgot password?</button>
+                  <Link href="/forgot-password" className="text-xs text-blue-600 hover:underline">Forgot password?</Link>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
@@ -89,7 +90,10 @@ export default function LoginPage() {
               </Button>
             </form>
           </CardContent>
-          <div className="bg-slate-50 px-8 py-4 border-t border-slate-100">
+          <div className="bg-slate-50 px-8 py-4 border-t border-slate-100 flex flex-col gap-3">
+            <div className="text-sm text-center text-slate-600">
+              Don't have an account? <Link href="/signup" className="text-blue-600 hover:underline font-medium">Sign up</Link>
+            </div>
             <div className="text-xs text-slate-500 flex justify-between items-center">
               <span>Demo Account:</span>
               <span className="font-mono bg-slate-200 text-slate-700 px-2 py-0.5 rounded">admin@example.com / password</span>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getUsersMock, addUserMock } from '@/api/services/users';
 import { User } from '@/types';
+import { useDbStore } from '@/store/dbStore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ export default function TeamPage() {
   const [search, setSearch] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const queryClient = useQueryClient();
+  const roles = useDbStore(state => state.roles);
 
   const { data: users, isLoading } = useQuery({ queryKey: ['users'], queryFn: getUsersMock });
 
@@ -126,9 +128,9 @@ export default function TeamPage() {
                 <div>
                   <label className="text-sm font-medium text-slate-700">Assign Role</label>
                   <select name="role" className="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="Team Member">Team Member</option>
-                    <option value="Project Manager">Project Manager</option>
-                    <option value="Admin">Admin</option>
+                    {roles.map(r => (
+                      <option key={r.id} value={r.name}>{r.name}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="flex gap-3 mt-8 pt-4">

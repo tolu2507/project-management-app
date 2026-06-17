@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Documentation - Project Management App</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-color: #0B0F19;
+    --surface-color: #111827;
+    --border-color: #1F2937;
+    --text-main: #E5E7EB;
+    --text-muted: #9CA3AF;
+    --accent: #3B82F6;
+    --accent-hover: #2563EB;
+    --code-bg: #050505;
+    --code-text: #A3B3CC;
+    --heading-color: #F9FAFB;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+    background-attachment: fixed;
+    color: var(--text-main);
+    line-height: 1.7;
+    font-size: 16px;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 40px;
+  }
+
+  /* Typography */
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--heading-color);
+    font-weight: 600;
+    margin-top: 2.5em;
+    margin-bottom: 1em;
+    line-height: 1.3;
+  }
+  
+  h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 0;
+    margin-bottom: 0.5em;
+  }
+
+  h2 {
+    font-size: 1.8rem;
+    padding-bottom: 0.5em;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(17, 24, 39, 0.7);
+    backdrop-filter: blur(12px);
+    padding: 16px 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    display: inline-block;
+    color: var(--text-main);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    margin-top: 3em;
+  }
+
+  p {
+    margin-bottom: 1.5em;
+    color: var(--text-muted);
+  }
+
+  ul, ol {
+    margin-bottom: 1.5em;
+    padding-left: 1.5em;
+    color: var(--text-muted);
+  }
+
+  li {
+    margin-bottom: 0.5em;
+  }
+
+  /* Code Blocks */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background-color: rgba(31, 41, 55, 0.5);
+    padding: 0.2em 0.5em;
+    border-radius: 6px;
+    font-size: 0.85em;
+    color: #FCA5A5;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  pre {
+    background-color: var(--code-bg);
+    padding: 24px;
+    border-radius: 16px;
+    overflow-x: auto;
+    margin-bottom: 2em;
+    border: 1px solid var(--border-color);
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+  }
+
+  pre code {
+    background-color: transparent;
+    padding: 0;
+    border: none;
+    color: var(--code-text);
+    font-size: 0.9em;
+  }
+
+  /* Blockquotes */
+  blockquote {
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.5rem;
+    margin: 0 0 1.5em 0;
+    background: rgba(59, 130, 246, 0.05);
+    border-radius: 0 12px 12px 0;
+    color: var(--text-main);
+  }
+
+  /* HR */
+  hr {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border-color), transparent);
+    margin: 4em 0;
+  }
+
+  /* Links */
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 30px 20px;
+    }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Project Management App API Documentation</h1>
+<p>This document outlines the REST API endpoints required for the Project Management application, including the newly requested auth workflows, dynamic roles, file uploads, and push notifications.</p>
+<h2>Base URL</h2>
+<p>All API requests should be prefixed with <code>/api</code>.
+Authentication token (Bearer) should be passed in the <code>Authorization</code> header for protected routes.</p>
+<hr>
+<h2>1. Authentication</h2>
+<h3><code>POST /api/auth/signup</code></h3>
+<p>Creates a new user account and returns the user object along with an authentication token.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;name&quot;: &quot;Full Name&quot;,
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;password&quot;: &quot;password123&quot;,
+  &quot;role&quot;: &quot;string (Role Name)&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;email&quot;: &quot;string&quot;,
+    &quot;role&quot;: &quot;string&quot;,
+    &quot;avatar&quot;: &quot;string (optional)&quot;
+  },
+  &quot;token&quot;: &quot;string (jwt)&quot;
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/auth/login</code></h3>
+<p>Authenticates a user and returns their profile with a token.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;password&quot;: &quot;password123&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;email&quot;: &quot;string&quot;,
+    &quot;role&quot;: &quot;string&quot;,
+    &quot;avatar&quot;: &quot;string (optional)&quot;
+  },
+  &quot;token&quot;: &quot;string (jwt)&quot;
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/auth/forgot-password</code></h3>
+<p>Initiates a password reset workflow.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;email&quot;: &quot;user@example.com&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;message&quot;: &quot;Password reset link sent to your email.&quot;
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/auth/reset-password</code></h3>
+<p>Sets a new password using a token from the forgot-password flow.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;password&quot;: &quot;newpassword123&quot;,
+  &quot;token&quot;: &quot;reset-token-string&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;message&quot;: &quot;Password has been successfully reset.&quot;
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>2. Roles Management (Dynamic Roles)</h2>
+<h3><code>GET /api/roles</code></h3>
+<p>Retrieves a list of all dynamic roles in the system.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;permissions&quot;: [&quot;string (e.g., &#39;manage_projects&#39;)&quot;]
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/roles</code></h3>
+<p>Creates a new role (typically for Admin settings).</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;permissions&quot;: [&quot;string&quot;]
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;permissions&quot;: [&quot;string&quot;]
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>3. Users</h2>
+<h3><code>GET /api/users</code></h3>
+<p>Retrieves a list of all users.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;email&quot;: &quot;string&quot;,
+    &quot;role&quot;: &quot;string&quot;,
+    &quot;avatar&quot;: &quot;string (optional)&quot;
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/users</code></h3>
+<p>Admin endpoint to invite/create a new user.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;email&quot;: &quot;string&quot;,
+  &quot;role&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;email&quot;: &quot;string&quot;,
+  &quot;role&quot;: &quot;string&quot;,
+  &quot;avatar&quot;: &quot;string (optional)&quot;
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>4. Projects</h2>
+<h3><code>GET /api/projects</code></h3>
+<p>Retrieves a list of all projects.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;description&quot;: &quot;string&quot;,
+    &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+    &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+    &quot;status&quot;: &quot;Active&quot; | &quot;Completed&quot; | &quot;On-hold&quot;,
+    &quot;percentageComplete&quot;: 0,
+    &quot;assignedTeamMembers&quot;: [&quot;string (User IDs)&quot;]
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>GET /api/projects/:id</code></h3>
+<p>Retrieves a specific project by ID.</p>
+<ul>
+<li><strong>Path Parameters:</strong> <code>id</code> (string)</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;description&quot;: &quot;string&quot;,
+  &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Active&quot; | &quot;Completed&quot; | &quot;On-hold&quot;,
+  &quot;percentageComplete&quot;: 0,
+  &quot;assignedTeamMembers&quot;: [&quot;string (User IDs)&quot;]
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/projects</code></h3>
+<p>Creates a new project.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;description&quot;: &quot;string&quot;,
+  &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Active&quot; | &quot;Completed&quot; | &quot;On-hold&quot;,
+  &quot;percentageComplete&quot;: 0,
+  &quot;assignedTeamMembers&quot;: [&quot;string (User IDs)&quot;]
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;description&quot;: &quot;string&quot;,
+  &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Active&quot; | &quot;Completed&quot; | &quot;On-hold&quot;,
+  &quot;percentageComplete&quot;: 0,
+  &quot;assignedTeamMembers&quot;: [&quot;string (User IDs)&quot;]
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>5. Tasks</h2>
+<h3><code>GET /api/tasks</code></h3>
+<p>Retrieves all tasks across all projects.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;projectId&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;description&quot;: &quot;string&quot;,
+    &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+    &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+    &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed&quot;,
+    &quot;assignedTo&quot;: [&quot;string (User IDs)&quot;],
+    &quot;weight&quot;: 1,
+    &quot;percentageComplete&quot;: 0,
+    &quot;attachments&quot;: [&quot;string (URLs)&quot;]
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>GET /api/projects/:projectId/tasks</code></h3>
+<p>Retrieves tasks for a specific project.</p>
+<ul>
+<li><strong>Path Parameters:</strong> <code>projectId</code> (string)</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;projectId&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;description&quot;: &quot;string&quot;,
+    &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+    &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+    &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed&quot;,
+    &quot;assignedTo&quot;: [&quot;string (User IDs)&quot;],
+    &quot;weight&quot;: 1,
+    &quot;percentageComplete&quot;: 0,
+    &quot;attachments&quot;: [&quot;string (URLs)&quot;]
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/tasks</code></h3>
+<p>Creates a new task.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;projectId&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;description&quot;: &quot;string&quot;,
+  &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed&quot;,
+  &quot;assignedTo&quot;: [&quot;string (User IDs)&quot;],
+  &quot;weight&quot;: 1,
+  &quot;percentageComplete&quot;: 0,
+  &quot;attachments&quot;: [&quot;string (URLs)&quot;]
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;projectId&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;description&quot;: &quot;string&quot;,
+  &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed&quot;,
+  &quot;assignedTo&quot;: [&quot;string (User IDs)&quot;],
+  &quot;weight&quot;: 1,
+  &quot;percentageComplete&quot;: 0,
+  &quot;attachments&quot;: [&quot;string (URLs)&quot;]
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>PATCH /api/tasks/:id</code></h3>
+<p>Updates a task&#39;s details.</p>
+<ul>
+<li><strong>Path Parameters:</strong> <code>id</code> (string)</li>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;name&quot;: &quot;string (optional)&quot;,
+  &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed (optional)&quot;,
+  &quot;percentageComplete&quot;: 50
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;projectId&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;description&quot;: &quot;string&quot;,
+  &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed&quot;,
+  &quot;assignedTo&quot;: [&quot;string (User IDs)&quot;],
+  &quot;weight&quot;: 1,
+  &quot;percentageComplete&quot;: 50,
+  &quot;attachments&quot;: [&quot;string (URLs)&quot;]
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>PATCH /api/tasks/:id/status</code></h3>
+<p>Updates a task&#39;s status specifically.</p>
+<ul>
+<li><strong>Path Parameters:</strong> <code>id</code> (string)</li>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;projectId&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;description&quot;: &quot;string&quot;,
+  &quot;startDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;endDate&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Not Started&quot; | &quot;In Progress&quot; | &quot;Blocked&quot; | &quot;Completed&quot;,
+  &quot;assignedTo&quot;: [&quot;string (User IDs)&quot;],
+  &quot;weight&quot;: 1,
+  &quot;percentageComplete&quot;: 0,
+  &quot;attachments&quot;: [&quot;string (URLs)&quot;]
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>6. File Uploads</h2>
+<h3><code>POST /api/upload</code></h3>
+<p>Uploads files and images (e.g. avatars, task attachments). Note: This is typically handled via <code>multipart/form-data</code>.</p>
+<ul>
+<li><strong>Request Body (FormData):</strong> <ul>
+<li><code>file</code>: (Binary File Data)</li>
+</ul>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;url&quot;: &quot;string (CDN/S3 URL)&quot;,
+  &quot;filename&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>7. Push Notifications</h2>
+<h3><code>POST /api/notifications/push</code></h3>
+<p>Sends a push notification to a specific user.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;userId&quot;: &quot;string&quot;,
+  &quot;title&quot;: &quot;string&quot;,
+  &quot;body&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;success&quot;: true
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>8. Reports &amp; Analytics</h2>
+<h3><code>GET /api/reports/performance</code></h3>
+<p>Retrieves performance metrics and historical trends for the dashboard.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;tasksCompleted&quot;: 42,
+  &quot;averageScore&quot;: 4.5,
+  &quot;efficiency&quot;: 95,
+  &quot;onTimeDelivery&quot;: 98,
+  &quot;historicalTrends&quot;: [
+    {
+      &quot;month&quot;: &quot;string&quot;,
+      &quot;efficiency&quot;: 95
+    }
+  ]
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>9. Messages &amp; Channels (Chat System)</h2>
+<h3><code>GET /api/channels</code></h3>
+<p>Retrieves available chat channels.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/channels</code></h3>
+<p>Creates a new chat channel.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;name&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>GET /api/messages</code></h3>
+<p>Retrieves messages, optionally filtered by channel.</p>
+<ul>
+<li><strong>Query Parameters:</strong> <code>channelId</code> (optional string)</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;channelId&quot;: &quot;string (optional)&quot;,
+    &quot;recipientId&quot;: &quot;string (optional)&quot;,
+    &quot;senderId&quot;: &quot;string&quot;,
+    &quot;content&quot;: &quot;string&quot;,
+    &quot;timestamp&quot;: &quot;string&quot;
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/messages</code></h3>
+<p>Sends a new message.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;channelId&quot;: &quot;string (optional)&quot;,
+  &quot;recipientId&quot;: &quot;string (optional)&quot;,
+  &quot;senderId&quot;: &quot;string&quot;,
+  &quot;content&quot;: &quot;string&quot;,
+  &quot;timestamp&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;channelId&quot;: &quot;string (optional)&quot;,
+  &quot;recipientId&quot;: &quot;string (optional)&quot;,
+  &quot;senderId&quot;: &quot;string&quot;,
+  &quot;content&quot;: &quot;string&quot;,
+  &quot;timestamp&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>10. Assets &amp; Documents</h2>
+<h3><code>GET /api/assets</code></h3>
+<p>Retrieves a list of all uploaded assets and documents.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;name&quot;: &quot;string&quot;,
+    &quot;type&quot;: &quot;string (e.g. image, pdf, video)&quot;,
+    &quot;size&quot;: &quot;string (e.g. 2.4 MB)&quot;,
+    &quot;date&quot;: &quot;string&quot;,
+    &quot;project&quot;: &quot;string&quot;,
+    &quot;author&quot;: &quot;string&quot;,
+    &quot;url&quot;: &quot;string&quot;
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/assets</code></h3>
+<p>Registers a new asset in the system (after successful upload).</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;type&quot;: &quot;string (e.g. image, pdf, video)&quot;,
+  &quot;size&quot;: &quot;string (e.g. 2.4 MB)&quot;,
+  &quot;date&quot;: &quot;string&quot;,
+  &quot;project&quot;: &quot;string&quot;,
+  &quot;author&quot;: &quot;string&quot;,
+  &quot;url&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;type&quot;: &quot;string (e.g. image, pdf, video)&quot;,
+  &quot;size&quot;: &quot;string (e.g. 2.4 MB)&quot;,
+  &quot;date&quot;: &quot;string&quot;,
+  &quot;project&quot;: &quot;string&quot;,
+  &quot;author&quot;: &quot;string&quot;,
+  &quot;url&quot;: &quot;string&quot;
+}
+</code></pre>
+</li>
+</ul>
+<h3><code>DELETE /api/assets/:id</code></h3>
+<p>Deletes an asset from the system.</p>
+<ul>
+<li><strong>Path Parameters:</strong> <code>id</code> (string)</li>
+<li><strong>Response:</strong> <pre><code class="language-json">{
+  &quot;success&quot;: true
+}
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>11. Timesheets &amp; Billing</h2>
+<h3><code>GET /api/timesheets</code></h3>
+<p>Retrieves a list of all time entries logged by users.</p>
+<ul>
+<li><strong>Request Parameters:</strong> None</li>
+<li><strong>Response:</strong><pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;string&quot;,
+    &quot;userId&quot;: &quot;string&quot;,
+    &quot;taskId&quot;: &quot;string&quot;,
+    &quot;duration&quot;: 0,
+    &quot;date&quot;: &quot;string (YYYY-MM-DD)&quot;,
+    &quot;status&quot;: &quot;Pending&quot; | &quot;Billed&quot; | &quot;Non-billable&quot;
+  }
+]
+</code></pre>
+</li>
+</ul>
+<h3><code>POST /api/timesheets</code></h3>
+<p>Logs a new time entry against a specific task.</p>
+<ul>
+<li><strong>Request Body:</strong><pre><code class="language-json">{
+  &quot;userId&quot;: &quot;string&quot;,
+  &quot;taskId&quot;: &quot;string&quot;,
+  &quot;duration&quot;: 0,
+  &quot;date&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Pending&quot; | &quot;Billed&quot; | &quot;Non-billable&quot;
+}
+</code></pre>
+</li>
+<li><strong>Response:</strong><pre><code class="language-json">{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;userId&quot;: &quot;string&quot;,
+  &quot;taskId&quot;: &quot;string&quot;,
+  &quot;duration&quot;: 0,
+  &quot;date&quot;: &quot;string (YYYY-MM-DD)&quot;,
+  &quot;status&quot;: &quot;Pending&quot; | &quot;Billed&quot; | &quot;Non-billable&quot;
+}
+</code></pre>
+</li>
+</ul>
+
+
+  </div>
+  
+  <script>
+    document.querySelectorAll('h3').forEach(h3 => {
+      const text = h3.textContent;
+      if(text.includes('GET')) h3.innerHTML = h3.innerHTML.replace('GET', '<span style="color: #34D399; font-weight: 700; background: rgba(52, 211, 153, 0.1); padding: 4px 8px; border-radius: 6px; margin-right: 8px;">GET</span>');
+      if(text.includes('POST')) h3.innerHTML = h3.innerHTML.replace('POST', '<span style="color: #60A5FA; font-weight: 700; background: rgba(96, 165, 250, 0.1); padding: 4px 8px; border-radius: 6px; margin-right: 8px;">POST</span>');
+      if(text.includes('PUT')) h3.innerHTML = h3.innerHTML.replace('PUT', '<span style="color: #FBBF24; font-weight: 700; background: rgba(251, 191, 36, 0.1); padding: 4px 8px; border-radius: 6px; margin-right: 8px;">PUT</span>');
+      if(text.includes('DELETE')) h3.innerHTML = h3.innerHTML.replace('DELETE', '<span style="color: #F87171; font-weight: 700; background: rgba(248, 113, 113, 0.1); padding: 4px 8px; border-radius: 6px; margin-right: 8px;">DELETE</span>');
+      if(text.includes('PATCH')) h3.innerHTML = h3.innerHTML.replace('PATCH', '<span style="color: #A78BFA; font-weight: 700; background: rgba(167, 139, 250, 0.1); padding: 4px 8px; border-radius: 6px; margin-right: 8px;">PATCH</span>');
+    });
+  </script>
+</body>
+</html>

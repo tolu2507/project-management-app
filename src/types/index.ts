@@ -1,10 +1,14 @@
-export type UserRole = 'Admin' | 'Project Manager' | 'Team Member';
+export interface Role {
+  id: string;
+  name: string;
+  permissions?: string[];
+}
 
 export interface User {
   id: string;
   name: string;
   email: string;
-  role: UserRole;
+  role: string;
   avatar?: string;
 }
 

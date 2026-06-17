@@ -8,14 +8,18 @@ import { useAuthStore } from '@/store/authStore';
 import { useDbStore } from '@/store/dbStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function SettingsPage() {
   const { user, login } = useAuthStore();
   const addNotification = useDbStore(state => state.addNotification);
+  const roles = useDbStore(state => state.roles);
+  const addRole = useDbStore(state => state.addRole);
   
   const [activeTab, setActiveTab] = useState('profile');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [newRoleName, setNewRoleName] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
 
   useEffect(() => {
@@ -85,6 +89,15 @@ export default function SettingsPage() {
             >
               Workspace Preferences
             </Button>
+            {user?.role === 'Admin' && (
+              <Button 
+                onClick={() => setActiveTab('roles')} 
+                variant="ghost" 
+                className={`justify-start rounded-xl ${activeTab === 'roles' ? 'bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800' : 'text-slate-600 hover:bg-slate-100'}`}
+              >
+                Roles Management
+              </Button>
+            )}
           </nav>
         </div>
 
@@ -221,6 +234,51 @@ export default function SettingsPage() {
                         <option>Spanish</option>
                         <option>French</option>
                       </select>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {activeTab === 'roles' && user?.role === 'Admin' && (
+              <motion.div key="roles" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                <Card className="bg-white border border-slate-200 shadow-sm rounded-2xl">
+                  <CardHeader>
+                    <CardTitle>Dynamic Roles Management</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-4">
+                      <h4 className="text-sm font-semibold text-slate-800">Current Roles</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {roles.map(r => (
+                          <div key={r.id} className="bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1 rounded-full text-sm font-medium">
+                            {r.name}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="pt-4 border-t border-slate-100">
+                      <h4 className="text-sm font-semibold text-slate-800 mb-3">Add New Role</h4>
+                      <div className="flex gap-3">
+                        <Input 
+                          placeholder="e.g. Guest Viewer" 
+                          value={newRoleName}
+                          onChange={(e) => setNewRoleName(e.target.value)}
+                          className="bg-slate-50 border-slate-200"
+                        />
+                        <Button 
+                          onClick={() => {
+                            if (newRoleName.trim()) {
+                              addRole({ id: `r${Date.now()}`, name: newRoleName.trim(), permissions: [] });
+                              setNewRoleName('');
+                              toast.success('New role added successfully');
+                            }
+                          }}
+                          className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl"
+                        >
+                          Add Role
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>

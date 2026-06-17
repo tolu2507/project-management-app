@@ -7,18 +7,38 @@ import { Input } from '@/components/ui/input';
 import { Folder, FileText, Image as ImageIcon, Video, Search, UploadCloud, MoreVertical, Download, Trash2, FileSpreadsheet } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useDbStore } from '@/store/dbStore';
+import { useAuthStore } from '@/store/authStore';
 
 export default function AssetsPage() {
   const [search, setSearch] = useState('');
-  const [myFiles, setMyFiles] = useState<any[]>([
-    { id: 1, name: 'Q3_Financial_Report.pdf', type: 'pdf', size: '2.4 MB', date: 'Oct 24, 2026', project: 'Operations', icon: FileText, color: 'text-red-500', url: '' },
-    { id: 2, name: 'Homepage_Hero_V2.png', type: 'image', size: '4.1 MB', date: 'Oct 23, 2026', project: 'Website Redesign', icon: ImageIcon, color: 'text-blue-500', url: '' },
-    { id: 3, name: 'Client_Meeting_Recording.mp4', type: 'video', size: '145 MB', date: 'Oct 22, 2026', project: 'Mobile App Launch', icon: Video, color: 'text-purple-500', url: '' },
-    { id: 4, name: 'Sprint_Planning.xlsx', type: 'spreadsheet', size: '1.2 MB', date: 'Oct 20, 2026', project: 'Internal', icon: FileSpreadsheet, color: 'text-green-500', url: '' },
-    { id: 5, name: 'Brand_Guidelines.pdf', type: 'pdf', size: '8.4 MB', date: 'Oct 18, 2026', project: 'Marketing', icon: FileText, color: 'text-red-500', url: '' },
-    { id: 6, name: 'App_Screenshots.zip', type: 'archive', size: '24 MB', date: 'Oct 15, 2026', project: 'Mobile App Launch', icon: Folder, color: 'text-amber-500', url: '' },
-  ]);
+  const [activeCategory, setActiveCategory] = useState('All Files');
+  const myFiles = useDbStore(state => state.assets);
+  const addAsset = useDbStore(state => state.addAsset);
+  const deleteAsset = useDbStore(state => state.deleteAsset);
+  const currentUser = useAuthStore(state => state.user);
+
   const [previewFile, setPreviewFile] = useState<any>(null);
+
+  const getIconForType = (type: string) => {
+    switch (type) {
+      case 'image': return ImageIcon;
+      case 'video': return Video;
+      case 'spreadsheet': return FileSpreadsheet;
+      case 'archive': return Folder;
+      default: return FileText;
+    }
+  };
+
+  const getColorForType = (type: string) => {
+    switch (type) {
+      case 'image': return 'text-blue-500';
+      case 'video': return 'text-purple-500';
+      case 'spreadsheet': return 'text-green-500';
+      case 'archive': return 'text-amber-500';
+      default: return 'text-red-500';
+    }
+  };
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -26,22 +46,37 @@ export default function AssetsPage() {
       const isImage = file.type.includes('image');
       const isVideo = file.type.includes('video');
       const newFile = {
-        id: Date.now(),
+        id: Date.now().toString(),
         name: file.name,
         type: isImage ? 'image' : isVideo ? 'video' : 'pdf',
         size: (file.size / (1024 * 1024)).toFixed(1) + ' MB',
         date: 'Just now',
         project: 'Uploaded',
-        icon: isImage ? ImageIcon : isVideo ? Video : FileText,
-        color: isImage ? 'text-blue-500' : isVideo ? 'text-purple-500' : 'text-slate-500',
+        author: currentUser?.name || 'You',
         url: URL.createObjectURL(file)
       };
-      setMyFiles([newFile, ...myFiles]);
+      addAsset(newFile);
       toast.success(`Uploaded ${file.name}`);
     }
   };
 
-  const filteredFiles = myFiles.filter(f => f.name.toLowerCase().includes(search.toLowerCase()) || f.project.toLowerCase().includes(search.toLowerCase()));
+  const filteredFiles = myFiles.filter(f => {
+    const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase()) || f.project.toLowerCase().includes(search.toLowerCase());
+    if (activeCategory === 'All Files') return matchesSearch;
+    
+    const typeMap: Record<string, string[]> = {
+      'Documents': ['pdf', 'document'],
+      'Images': ['image'],
+      'Videos': ['video'],
+      'Spreadsheets': ['spreadsheet'],
+      'Archives': ['archive']
+    };
+    
+    const allowedTypes = typeMap[activeCategory] || [];
+    const matchesCategory = allowedTypes.includes(f.type);
+    
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="space-y-6">
@@ -71,7 +106,11 @@ export default function AssetsPage() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
         {['All Files', 'Documents', 'Images', 'Videos', 'Spreadsheets', 'Archives'].map(category => (
-          <Button key={category} variant={category === 'All Files' ? 'default' : 'outline'} className={`rounded-xl ${category === 'All Files' ? 'bg-slate-800 hover:bg-slate-700 text-white shadow-md shadow-slate-800/20' : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-600'}`}>
+          <Button 
+            key={category} 
+            onClick={() => setActiveCategory(category)}
+            variant={category === activeCategory ? 'default' : 'outline'} 
+            className={`rounded-xl ${category === activeCategory ? 'bg-slate-800 hover:bg-slate-700 text-white shadow-md shadow-slate-800/20' : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-600'}`}>
             {category}
           </Button>
         ))}
@@ -81,8 +120,8 @@ export default function AssetsPage() {
         {filteredFiles.map(file => (
           <Card key={file.id} onClick={() => setPreviewFile(file)} className="border-slate-200 shadow-sm hover:shadow-md transition-shadow rounded-2xl group cursor-pointer">
             <CardContent className="p-5 flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-slate-50 border border-slate-100 ${file.color}`}>
-                <file.icon className="w-6 h-6" />
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-slate-50 border border-slate-100 ${getColorForType(file.type)}`}>
+                {(() => { const Icon = getIconForType(file.type); return <Icon className="w-6 h-6" />; })()}
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="font-semibold text-slate-800 truncate group-hover:text-blue-600 transition-colors" title={file.name}>{file.name}</h4>
@@ -99,7 +138,7 @@ export default function AssetsPage() {
                 <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg" onClick={(e) => { e.stopPropagation(); toast.success('Downloading file...'); }}>
                   <Download className="w-4 h-4" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg" onClick={(e) => { e.stopPropagation(); toast.success('File moved to trash'); }}>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg" onClick={(e) => { e.stopPropagation(); deleteAsset(file.id); toast.success('File moved to trash'); }}>
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
@@ -132,7 +171,7 @@ export default function AssetsPage() {
               )
             ) : (
               <div className="text-center text-slate-400">
-                {previewFile?.icon && <previewFile.icon className="w-24 h-24 mx-auto mb-4 opacity-20" />}
+                {previewFile && (() => { const Icon = getIconForType(previewFile.type); return <Icon className="w-24 h-24 mx-auto mb-4 opacity-20" />; })()}
                 <p>Preview not available for mock files.</p>
                 <p className="text-sm">Upload a real file to see the preview.</p>
               </div>

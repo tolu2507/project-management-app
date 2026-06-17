@@ -5,19 +5,21 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { FileText, Search, Folder, Image as ImageIcon, MoreVertical, UploadCloud, Loader2, Download } from 'lucide-react';
+import { FileText, Search, Folder, Image as ImageIcon, MoreVertical, UploadCloud, Loader2, Download, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import Link from 'next/link';
+import { useDbStore } from '@/store/dbStore';
+import { useAuthStore } from '@/store/authStore';
 
 export default function DocumentsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<any>(null);
+  const [search, setSearch] = useState('');
   
-  const [documents, setDocuments] = useState<any[]>([
-    { id: 1, name: 'Q3 Launch Plan.pdf', type: 'pdf', size: '2.4 MB', date: '2 days ago', author: 'Alice Admin', url: '' },
-    { id: 2, name: 'Design Tokens v2.fig', type: 'design', size: '15.1 MB', date: '5 days ago', author: 'Diana Design', url: '' },
-    { id: 3, name: 'API Specifications.md', type: 'doc', size: '45 KB', date: '1 week ago', author: 'Charlie Dev', url: '' },
-  ]);
+  const documents = useDbStore(state => state.assets);
+  const addAsset = useDbStore(state => state.addAsset);
+  const currentUser = useAuthStore(state => state.user);
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -25,15 +27,16 @@ export default function DocumentsPage() {
       const isImage = file.type.includes('image');
       const isVideo = file.type.includes('video');
       const newDoc = {
-        id: Date.now(),
+        id: Date.now().toString(),
         name: file.name,
         type: isImage ? 'image' : isVideo ? 'video' : 'pdf',
         size: (file.size / (1024 * 1024)).toFixed(1) + ' MB',
         date: 'Just now',
-        author: 'You',
+        project: 'Uploaded',
+        author: currentUser?.name || 'You',
         url: URL.createObjectURL(file)
       };
-      setDocuments([newDoc, ...documents]);
+      addAsset(newDoc);
       toast.success(`Document uploaded successfully!`);
     }
   };
@@ -55,14 +58,21 @@ export default function DocumentsPage() {
 
       <div className="flex gap-4 items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input 
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             className="pl-10 bg-white border border-slate-200 shadow-sm rounded-xl h-10" 
-            placeholder="Search files and folders..." 
+            placeholder="Search documents..." 
           />
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="bg-white border-slate-200 shadow-sm rounded-xl"><Folder className="w-4 h-4 mr-2 text-blue-500" /> New Folder</Button>
+          <Link href="/dashboard/assets">
+            <Button variant="outline" className="bg-white border-slate-200 shadow-sm rounded-xl hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50">
+              <Folder className="w-4 h-4 mr-2 text-blue-500" /> View All Assets
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -80,7 +90,7 @@ export default function DocumentsPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               <AnimatePresence>
-                {documents.map((doc) => (
+                {documents.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.author.toLowerCase().includes(search.toLowerCase())).map((doc) => (
                   <motion.tr 
                     key={doc.id}
                     onClick={() => setPreviewDoc(doc)}

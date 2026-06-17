@@ -19,6 +19,7 @@ export default function TasksBoard() {
   const { user: currentUser } = useAuthStore();
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('all');
   const [commentText, setCommentText] = useState('');
   
   const [showMentions, setShowMentions] = useState(false);
@@ -51,6 +52,18 @@ export default function TasksBoard() {
   if (tasksLoading || usersLoading || projectsLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-blue-500" /></div>;
   }
+
+  const filteredTasks = tasks?.filter(task => {
+    // Role filter: Admin and PM see all, others see assigned
+    const isAdminOrPM = currentUser?.role === 'Admin' || currentUser?.role === 'Project Manager';
+    const isAssignedToMe = task.assignedTo.includes(currentUser?.id || '');
+    if (!isAdminOrPM && !isAssignedToMe) return false;
+
+    // Project filter
+    if (selectedProjectId !== 'all' && task.projectId !== selectedProjectId) return false;
+
+    return true;
+  }) || [];
 
   const columns: Task['status'][] = ['Not Started', 'In Progress', 'Blocked', 'Completed'];
 
@@ -158,25 +171,37 @@ export default function TasksBoard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white border border-slate-200 p-6 rounded-2xl shadow-sm">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white border border-slate-200 p-6 rounded-2xl shadow-sm gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-800">Task Board</h1>
           <p className="text-slate-500 mt-1">Drag and drop tasks or click for details.</p>
         </div>
-        <Button onClick={() => setShowCreateModal(true)} className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md">
-          <Plus className="w-4 h-4 mr-2" /> Create Task
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <select 
+            value={selectedProjectId} 
+            onChange={e => setSelectedProjectId(e.target.value)}
+            className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-48"
+          >
+            <option value="all">All Projects</option>
+            {projects?.map(p => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+          <Button onClick={() => setShowCreateModal(true)} className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md w-full sm:w-auto">
+            <Plus className="w-4 h-4 mr-2" /> Create Task
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="flex flex-nowrap md:grid md:grid-cols-4 gap-6 overflow-x-auto pb-4 items-start">
         {columns.map(status => {
-          const columnTasks = tasks?.filter(t => t.status === status) || [];
+          const columnTasks = filteredTasks.filter(t => t.status === status);
           return (
             <div 
               key={status} 
               onDrop={(e) => handleDrop(e, status)}
               onDragOver={handleDragOver}
-              className="bg-slate-100 rounded-2xl p-4 border border-slate-200 flex flex-col min-h-[500px]"
+              className="bg-slate-100 rounded-2xl p-4 border border-slate-200 flex flex-col min-h-[calc(100vh-280px)] w-[300px] md:w-auto shrink-0"
             >
               <div className="flex items-center justify-between mb-4 px-2">
                 <h3 className="font-semibold text-slate-700">{status}</h3>
@@ -201,7 +226,22 @@ export default function TasksBoard() {
                       }`}>
                         Weight: {task.weight}
                       </Badge>
-                      <GripVertical className="w-4 h-4 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <div className="flex items-center gap-1">
+                        <select 
+                          className="md:hidden text-[10px] bg-slate-50 border border-slate-200 rounded px-1 py-0.5 text-slate-600 focus:outline-none focus:border-blue-300"
+                          value={task.status}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => {
+                            e.stopPropagation();
+                            updateStatusMutation.mutate({ taskId: task.id, status: e.target.value as Task['status'] });
+                          }}
+                        >
+                          {columns.map(status => (
+                            <option key={status} value={status}>{status}</option>
+                          ))}
+                        </select>
+                        <GripVertical className="w-4 h-4 text-slate-300 hidden md:block opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
                     </div>
                     <h4 className="font-medium text-slate-800 text-sm mb-1">{task.name}</h4>
                     <p className="text-xs text-slate-500 line-clamp-2 mb-3">{task.description}</p>
@@ -241,7 +281,22 @@ export default function TasksBoard() {
             >
               <div className="p-6 border-b border-slate-100/50 flex justify-between items-start bg-slate-50">
                 <div>
-                  <Badge className="mb-3">{selectedTask.status}</Badge>
+                  <div className="mb-3 inline-flex items-center">
+                    <select 
+                      className="text-xs font-semibold bg-slate-900 text-white rounded-full px-3 py-1 border-0 focus:ring-2 focus:ring-slate-900 cursor-pointer appearance-none"
+                      style={{ backgroundImage: 'none' }}
+                      value={selectedTask.status}
+                      onChange={(e) => {
+                        const newStatus = e.target.value as Task['status'];
+                        updateStatusMutation.mutate({ taskId: selectedTask.id, status: newStatus });
+                        setSelectedTask({ ...selectedTask, status: newStatus });
+                      }}
+                    >
+                      {columns.map(status => (
+                        <option key={status} value={status}>{status}</option>
+                      ))}
+                    </select>
+                  </div>
                   <h2 className="text-2xl font-bold text-slate-800">{selectedTask.name}</h2>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => setSelectedTask(null)} className="rounded-full">
